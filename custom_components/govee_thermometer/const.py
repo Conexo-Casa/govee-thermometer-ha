@@ -12,10 +12,20 @@ CAP_TEMPERATURE = "sensorTemperature"
 CAP_HUMIDITY    = "sensorHumidity"
 CAP_ONLINE      = "online"
 
-# Known thermometer / hygrometer SKUs.
-# has_humidity=False  → pool/water thermometers that report temperature only.
-# The P1 pool thermometer hasn't been assigned a confirmed SKU in the public
-# API yet; H5055 is the most commonly cited candidate — add others as needed.
+# Device type the OpenAPI reports for every thermometer / hygrometer
+DEVICE_TYPE_THERMOMETER = "devices.types.thermometer"
+
+# ── Temperature unit ──────────────────────────────────────────────────────
+# The OpenAPI returns sensorTemperature in °F for thermometers. Confirmed on a
+# live account (2026-12-22): H5104 patio = 81.5 and H5109 pool = 86.95 (an
+# 87 °C pool is impossible), and neither device's capability carries a unit
+# parameter. If Govee ever tags the capability with a unit, that tag wins.
+DEFAULT_TEMP_UNIT = "fahrenheit"
+
+# Friendly labels for known SKUs. This table is NOT a filter: any device the
+# API reports as a thermometer (or that exposes sensorTemperature) is added,
+# and humidity support is read from the device's own capability list.
+# has_humidity here is only a fallback for a capability list that is missing.
 GOVEE_SENSOR_SKUS: dict[str, dict] = {
     # ── patio / indoor ──────────────────────────────────────────────────
     "H5103": {"label": "WiFi Thermometer Hygrometer H5103", "has_humidity": True},
@@ -27,6 +37,7 @@ GOVEE_SENSOR_SKUS: dict[str, dict] = {
     # ── pool / water ────────────────────────────────────────────────────
     "H5055": {"label": "GoveeLife WiFi Pool Thermometer P1","has_humidity": False},
     "H5056": {"label": "Pool Thermometer H5056",             "has_humidity": False},
+    "H5109": {"label": "WiFi Pool Thermometer H5109",        "has_humidity": False},
 }
 
 # Govee can return temperature/humidity multiplied by 100 (e.g. 2560 = 25.60°C)
