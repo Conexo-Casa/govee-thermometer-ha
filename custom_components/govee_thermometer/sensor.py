@@ -57,11 +57,16 @@ class _GoveeBase(CoordinatorEntity[GoveeCoordinator], SensorEntity):
 class GoveeTempSensor(_GoveeBase):
     _attr_device_class                 = SensorDeviceClass.TEMPERATURE
     _attr_state_class                  = SensorStateClass.MEASUREMENT
-    _attr_native_unit_of_measurement   = UnitOfTemperature.CELSIUS
     _attr_suggested_display_precision  = 1
 
     def __init__(self, coordinator: GoveeCoordinator) -> None:
         super().__init__(coordinator)
+        # The OpenAPI reports °F unless the device tags its capability as Celsius.
+        self._attr_native_unit_of_measurement = (
+            UnitOfTemperature.CELSIUS
+            if coordinator.temp_unit == "celsius"
+            else UnitOfTemperature.FAHRENHEIT
+        )
         self._attr_unique_id = f"{coordinator.device_id}_temperature"
         self._attr_name      = "Temperature"
 

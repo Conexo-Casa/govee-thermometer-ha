@@ -17,8 +17,11 @@ A custom integration that pulls **temperature**, **humidity**, and **online stat
 | H5104  | Thermo-Hygrometer H5104             | ✅          | ✅       |
 | H5055  | **GoveeLife WiFi Pool Thermometer P1** | ✅       | —        |
 | H5056  | Pool Thermometer H5056              | ✅          | —        |
+| H5109  | WiFi Pool Thermometer H5109         | ✅          | —        |
 
-> Don't see your device? Open an issue — adding a SKU is a one-line change.
+Since 1.1.0 this table only supplies friendly names. Any device your Govee account
+reports as a thermometer (or that exposes a temperature reading) is added, and humidity
+appears when the device reports it, so new models work without an update.
 
 ## Prerequisites
 
@@ -64,7 +67,10 @@ Copy `custom_components/govee_thermometer/` into your HA `config/custom_componen
 2. Search for **Govee Thermometer**
 3. Enter your API key
 
-All matching sensor devices on your account are discovered automatically.
+All thermometers and hygrometers on your account are discovered automatically.
+
+If you request a new API key in the Govee app, the old one stops working (Govee issues one key per
+account). Remove the integration entry and add it again with the new key.
 
 ## Entities Created
 
@@ -83,12 +89,20 @@ The integration polls Govee's cloud API once per minute. This is within Govee's 
 ## Notes
 
 - The **Pool Thermometer P1** is cloud-only (no LAN API); this integration is the only way to get its readings into HA without MQTT bridging.
-- Temperature values are always stored in **°C** internally; HA converts to your preferred unit automatically.
+- Govee's OpenAPI reports temperature in **°F**, so the sensors use °F as their native unit (°C only if
+  Govee ever tags a device's reading as Celsius). HA converts to your preferred unit automatically.
 
 ---
 
 [ha-badge]: https://img.shields.io/badge/HA-2024.1%2B-blue.svg
 [ha-url]: https://www.home-assistant.io
+
+## Changelog highlights
+
+| Version | Changes |
+|---------|---------|
+| 1.1.0 | Temperatures read in °F (1.0.0 treated them as °C, so 81.5 °F showed as 178.7 °F). Devices are discovered by type and capability instead of a fixed SKU list (adds the H5109 pool thermometer). A replaced API key now shows a clear setup error. |
+| 1.0.0 | First release. |
 
 ## License
 

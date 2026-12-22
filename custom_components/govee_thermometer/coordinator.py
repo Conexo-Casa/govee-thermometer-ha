@@ -24,6 +24,7 @@ class GoveeCoordinator(DataUpdateCoordinator[GoveeReading]):
         sku: str,
         device_name: str,
         has_humidity: bool,
+        temp_unit: str = "fahrenheit",
     ) -> None:
         super().__init__(
             hass,
@@ -36,6 +37,7 @@ class GoveeCoordinator(DataUpdateCoordinator[GoveeReading]):
         self.sku          = sku
         self.device_name  = device_name
         self.has_humidity = has_humidity
+        self.temp_unit    = temp_unit
 
     async def _async_update_data(self) -> GoveeReading:
         try:

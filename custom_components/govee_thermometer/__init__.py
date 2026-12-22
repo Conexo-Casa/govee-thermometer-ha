@@ -5,10 +5,10 @@ import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .api import GoveeApi, GoveeApiError
+from .api import GoveeApi, GoveeApiError, GoveeAuthError
 from .const import CONF_API_KEY, DOMAIN
 from .coordinator import GoveeCoordinator
 
@@ -23,6 +23,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     try:
         devices = await api.async_list_sensors()
+    except GoveeAuthError as err:
+        # A revoked/replaced key (Govee issues one key per account) — retrying won't help.
+        raise ConfigEntryError(
+            "Govee rejected the API key; remove this entry and add it again with the current key"
+        ) from err
     except GoveeApiError as err:
         raise ConfigEntryNotReady(f"Govee API unavailable: {err}") from err
 
@@ -35,6 +40,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             dev.sku,
             dev.name,
             dev.has_humidity,
+            dev.temp_unit,
         )
         await coord.async_config_entry_first_refresh()
         coordinators.append(coord)
